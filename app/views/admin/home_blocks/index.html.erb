@@ -1,0 +1,119 @@
+<% content_for :title, "Contenido de la Home" %>
+<% fc = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[14px] text-ink placeholder:text-slate-400 focus:outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--accent)_14%,transparent)] transition" %>
+
+<div class="p-6 lg:p-8 max-w-4xl">
+  <div class="mb-6">
+    <h2 class="font-display font-extrabold text-2xl text-ink">Contenido de la Home</h2>
+    <p class="text-mute text-[14px] mt-1">Editá cada sección de la página principal. Los cambios se guardan por bloque.</p>
+  </div>
+
+  <div class="space-y-4">
+    <% @blocks.each_with_index do |block, i| %>
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden" data-controller="disclosure">
+        <button type="button" data-action="disclosure#toggle"
+                class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50/60 transition-colors">
+          <span class="text-left">
+            <span class="block font-display font-bold text-[15px] text-ink"><%= block.tipo %></span>
+            <span class="block text-[12.5px] text-mute"><%= block.titulo %></span>
+          </span>
+          <span data-disclosure-target="chevron" class="text-mute transition-transform">
+            <%= render Admin::IconComponent.new(name: :chevron_down, size: 18, stroke_width: 1.8) %>
+          </span>
+        </button>
+
+        <div data-disclosure-target="panel" <%= "hidden" unless i.zero? %>
+             class="border-t border-slate-100 px-5 py-5 grid lg:grid-cols-2 gap-6">
+          <%= form_with model: block, url: admin_home_block_path(block), method: :patch, class: "space-y-4" do |f| %>
+            <%= render Admin::Ui::FieldComponent.new(label: "Título") do |c| %>
+              <% c.with_input { f.text_field :titulo, class: fc } %>
+            <% end %>
+
+            <% if block.clave == "hero" %>
+              <%= render Admin::Ui::FieldComponent.new(label: "Subtítulo") do |c| %>
+                <% c.with_input { f.text_area :subtitulo, rows: 3, class: "#{fc} resize-none" } %>
+              <% end %>
+              <%= render Admin::Ui::FieldComponent.new(label: "Texto del botón") do |c| %>
+                <% c.with_input { f.text_field :boton, class: fc } %>
+              <% end %>
+            <% else %>
+              <%= render Admin::Ui::FieldComponent.new(label: "Texto") do |c| %>
+                <% c.with_input { f.text_area :texto, rows: 4, class: "#{fc} resize-none" } %>
+              <% end %>
+            <% end %>
+
+            <% unless block.clave == "destacados" %>
+              <%= render Admin::Ui::FieldComponent.new(label: "Imagen (URL)") do |c| %>
+                <% c.with_input { f.text_field :imagen, class: fc, placeholder: "https://…" } %>
+              <% end %>
+            <% end %>
+
+            <% if block.clave == "destacados" %>
+              <%= render Admin::Ui::FieldComponent.new(label: "Viajes a mostrar", hint: "Elegí cuáles aparecen en la portada.") do |c| %>
+                <% c.with_input do %>
+                  <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    <%= hidden_field_tag "home_block[seleccion][]", "" %>
+                    <% @trips.each do |trip| %>
+                      <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200 text-[13.5px] cursor-pointer hover:bg-slate-50">
+                        <%= check_box_tag "home_block[seleccion][]", trip.id, block.seleccion.include?(trip.id),
+                              id: "block-#{block.id}-trip-#{trip.id}", class: "accent-[var(--brand-forest)] w-4 h-4" %>
+                        <%= trip.titulo %>
+                      </label>
+                    <% end %>
+                  </div>
+                <% end %>
+              <% end %>
+            <% end %>
+
+            <div class="pt-1">
+              <%= render Admin::Ui::ButtonComponent.new(label: "Guardar bloque", type: "submit") %>
+            </div>
+          <% end %>
+
+          <div>
+            <span class="block text-[12px] font-semibold text-mute uppercase tracking-wide mb-2">Vista previa</span>
+            <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50">
+              <% if block.clave == "hero" %>
+                <div class="relative h-48">
+                  <img src="<%= block.imagen.presence || 'https://images.unsplash.com/photo-1583531352515-8884af319dc1?w=800&q=70&auto=format&fit=crop' %>"
+                       class="absolute inset-0 w-full h-full object-cover" alt="" />
+                  <div class="absolute inset-0 bg-black/45"></div>
+                  <div class="relative h-full flex flex-col items-start justify-center p-5 text-white">
+                    <h4 class="font-display font-extrabold text-lg leading-tight [text-wrap:balance]"><%= block.titulo %></h4>
+                    <p class="text-white/85 text-[12.5px] mt-1.5 max-w-[85%] line-clamp-3"><%= block.subtitulo %></p>
+                    <span class="mt-3 inline-block px-3.5 py-2 rounded-full bg-white text-ink text-[12px] font-bold"><%= block.boton %></span>
+                  </div>
+                </div>
+              <% elsif block.clave == "destacados" %>
+                <div class="p-5">
+                  <h4 class="font-display font-bold text-[15px] text-ink"><%= block.titulo %></h4>
+                  <div class="grid grid-cols-2 gap-2.5 mt-3">
+                    <% if block.trips_seleccionados.empty? %>
+                      <span class="text-[12.5px] text-mute col-span-2">Sin viajes seleccionados</span>
+                    <% else %>
+                      <% block.trips_seleccionados.each do |trip| %>
+                        <div class="rounded-xl overflow-hidden bg-white border border-slate-200">
+                          <img src="<%= trip.imagen_portada %>" class="w-full h-16 object-cover bg-slate-200" alt="" />
+                          <div class="px-2 py-1.5 text-[11px] font-semibold truncate"><%= trip.titulo %></div>
+                        </div>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </div>
+              <% else %>
+                <div class="p-5 flex gap-4 items-center">
+                  <% if block.imagen.present? %>
+                    <img src="<%= block.imagen %>" class="w-20 h-20 rounded-xl object-cover shrink-0" alt="" />
+                  <% end %>
+                  <div>
+                    <h4 class="font-display font-bold text-[15px] text-ink"><%= block.titulo %></h4>
+                    <p class="text-mute text-[12.5px] mt-1 leading-relaxed"><%= block.texto %></p>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

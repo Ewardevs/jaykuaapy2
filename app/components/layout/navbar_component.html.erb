@@ -1,0 +1,40 @@
+<header data-controller="navbar" data-navbar-target="header"
+        class="nav nav-top fixed top-0 inset-x-0 z-50 py-4">
+  <nav class="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between" aria-label="Principal">
+    <a href="#inicio" class="flex items-center gap-3 group" aria-label="Jaikuaapy Viajes — inicio">
+      <span class="logo-chip grid place-items-center rad-sm p-1.5 transition-transform duration-300 group-hover:-rotate-2">
+        <%= image_tag "logo.svg", alt: "Jaikuaapy Viajes", class: "h-8 w-auto block" %>
+      </span>
+    </a>
+
+    <div class="hidden lg:flex items-center gap-9">
+      <% Layout::NavbarComponent::LINKS.each do |link| %>
+        <a href="<%= link[:href] %>" class="nav-link text-[15px]"><%= link[:label] %></a>
+      <% end %>
+    </div>
+
+    <div class="hidden lg:block">
+      <%= render Ui::ButtonComponent.new(label: "Reservar por WhatsApp", href: booking_url, variant: :wa,
+                                         size: :md, icon: :whatsapp, icon_size: 17, external: true) %>
+    </div>
+
+    <button data-action="navbar#toggleMenu" data-navbar-target="toggle"
+            class="menu-btn lg:hidden grid place-items-center w-10 h-10 rounded-xl"
+            aria-label="Abrir menú" aria-expanded="false">
+      <span data-navbar-target="iconOpen"><%= render Ui::IconComponent.new(name: :menu, size: 24, stroke_width: 2) %></span>
+      <span data-navbar-target="iconClose" class="hidden"><%= render Ui::IconComponent.new(name: :close, size: 24, stroke_width: 2) %></span>
+    </button>
+  </nav>
+
+  <div data-navbar-target="menu"
+       class="mobile-menu hidden-menu lg:hidden absolute top-full inset-x-0 mt-2 mx-4 rounded-3xl bg-white/96 backdrop-blur-xl shadow-card border border-emerald-100 p-4">
+    <div class="flex flex-col">
+      <% Layout::NavbarComponent::LINKS.each do |link| %>
+        <a href="<%= link[:href] %>" data-action="navbar#closeMenu"
+           class="px-4 py-3.5 rounded-2xl text-[16px] font-semibold text-slate-700 hover:bg-emerald-50/60 hover:text-forest transition"><%= link[:label] %></a>
+      <% end %>
+      <a href="<%= booking_url %>" target="_blank" rel="noopener" data-action="navbar#closeMenu"
+         class="btn btn-wa mt-2 px-4 py-3.5 rounded-2xl text-center text-[16px]">Reservar por WhatsApp</a>
+    </div>
+  </div>
+</header>

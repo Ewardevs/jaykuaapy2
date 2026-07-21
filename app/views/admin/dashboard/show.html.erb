@@ -1,0 +1,73 @@
+<% content_for :title, "Dashboard" %>
+<% publicados = @trips.count { |t| t.publicado? } %>
+<% borradores = @trips.size - publicados %>
+<% activos = @trips.count(&:activo) %>
+<% nuevas = @inquiries.count(&:nuevo?) %>
+
+<div class="p-6 lg:p-8 space-y-8 max-w-6xl">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="font-display font-extrabold text-2xl text-ink">Hola, María José 👋</h2>
+      <p class="text-mute text-[14px] mt-1">Así está el sitio de Jaikuaapy Viajes hoy.</p>
+    </div>
+    <div class="flex gap-2.5">
+      <%= render Admin::Ui::ButtonComponent.new(label: "Nuevo viaje", href: new_admin_trip_path, icon: :plus) %>
+      <%= render Admin::Ui::ButtonComponent.new(label: "Editar home", href: admin_home_blocks_path, variant: :secondary) %>
+    </div>
+  </div>
+
+  <% cards = [
+       { label: "Viajes publicados", value: publicados, tone: "green", icon: :check },
+       { label: "Borradores", value: borradores, tone: "gold", icon: :clock },
+       { label: "Activos / Inactivos", value: "#{activos} / #{@trips.size - activos}", tone: "teal", icon: :lines },
+       { label: "Consultas recibidas", value: @inquiries.size, tone: "red", icon: :chat,
+         sub: (nuevas.positive? ? "#{nuevas} nuevas" : nil) }
+     ] %>
+  <% tone_classes = {
+       "green" => "bg-[color-mix(in_srgb,var(--brand-leaf)_16%,white)] text-[var(--brand-forest)]",
+       "gold"  => "bg-[color-mix(in_srgb,var(--brand-yellow)_22%,white)] text-[#8a6a00]",
+       "teal"  => "bg-[color-mix(in_srgb,var(--accent)_12%,white)] text-accent",
+       "red"   => "bg-red-50 text-red-500"
+     } %>
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <% cards.each do |card| %>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5">
+        <div class="flex items-center justify-between">
+          <span class="grid place-items-center w-10 h-10 rounded-xl <%= tone_classes[card[:tone]] %>">
+            <%= render Admin::IconComponent.new(name: card[:icon], size: 19, stroke_width: 1.8) %>
+          </span>
+          <% if card[:sub] %><%= render Admin::Ui::BadgeComponent.new(label: card[:sub], tone: :red) %><% end %>
+        </div>
+        <div class="font-display font-extrabold text-3xl text-ink mt-4"><%= card[:value] %></div>
+        <div class="text-mute text-[13.5px] mt-1"><%= card[:label] %></div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+      <h3 class="font-display font-bold text-[15px]">Últimos viajes editados</h3>
+      <%= link_to "Ver todos", admin_trips_path, class: "text-[13.5px] font-semibold text-accent hover:underline" %>
+    </div>
+    <ul>
+      <% @recent_trips.each do |trip| %>
+        <li class="border-b border-slate-50 last:border-0 hover:bg-slate-50/60 transition">
+          <%= link_to edit_admin_trip_path(trip), class: "flex items-center gap-4 px-5 py-3.5" do %>
+            <img src="<%= trip.imagen_portada || 'https://images.unsplash.com/photo-1500835556837-99ac94a94552?w=200&q=60&auto=format&fit=crop' %>"
+                 class="w-12 h-12 rounded-xl object-cover shrink-0 bg-slate-100" alt="" />
+            <div class="min-w-0 flex-1">
+              <div class="font-semibold text-[14px] text-ink truncate"><%= trip.titulo %></div>
+              <div class="text-[12.5px] text-mute">
+                <%= trip.category&.nombre || "—" %> · editado <%= l(trip.updated_at.to_date, format: :long) %>
+              </div>
+            </div>
+            <%= render Admin::Ui::BadgeComponent.new(
+                  label: trip.publicado? ? "Publicado" : "Borrador",
+                  tone: trip.publicado? ? :green : :gold) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</div>

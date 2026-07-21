@@ -1,0 +1,68 @@
+<% content_for :title, "Medios" %>
+<% fc = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[14px] text-ink placeholder:text-slate-400 focus:outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--accent)_14%,transparent)] transition" %>
+
+<div class="p-6 lg:p-8 max-w-6xl" data-controller="confirm">
+  <div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+    <div>
+      <h2 class="font-display font-extrabold text-2xl text-ink">Biblioteca de medios</h2>
+      <p class="text-mute text-[14px] mt-1">Guardá acá las imágenes que reutilizás en viajes y en la home.</p>
+    </div>
+    <%= form_with url: admin_media_path, method: :get, class: "relative w-full sm:w-64" do |f| %>
+      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+        <%= render Admin::IconComponent.new(name: :search, size: 16, stroke_width: 1.8) %>
+      </span>
+      <%= f.search_field :q, value: params[:q], placeholder: "Buscar por nombre o alt…", class: "#{fc} pl-9" %>
+    <% end %>
+  </div>
+
+  <%= form_with model: Medium.new, url: admin_media_path,
+        class: "rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-6 py-6 mb-7" do |f| %>
+    <div class="flex flex-col items-center gap-2 mb-4">
+      <span class="text-slate-400"><%= render Admin::IconComponent.new(name: :upload, size: 28, stroke_width: 1.8) %></span>
+      <span class="text-[14px] font-semibold text-ink">Agregar una imagen a la biblioteca</span>
+      <span class="text-[12.5px] text-mute">Pegá la URL de la imagen y describila para accesibilidad y SEO.</span>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-3 max-w-3xl mx-auto">
+      <%= f.text_field :nombre, placeholder: "nombre-archivo.jpg", class: fc %>
+      <%= f.url_field :url, placeholder: "https://…", required: true, class: fc %>
+      <div class="flex gap-2">
+        <%= f.text_field :alt, placeholder: "Texto alternativo", class: fc %>
+        <%= render Admin::Ui::ButtonComponent.new(label: "Agregar", type: "submit") %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if @media.empty? %>
+    <%= render Admin::Ui::EmptyStateComponent.new(
+          title: "No se encontraron imágenes", icon: :media,
+          text: "Probá con otra búsqueda o agregá una imagen nueva.") %>
+  <% else %>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+      <% @media.each do |medium| %>
+        <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white hover:shadow-md transition-shadow group">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-100">
+            <img src="<%= medium.url %>" alt="<%= medium.alt %>"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          </div>
+          <div class="p-2.5">
+            <div class="text-[12.5px] font-semibold text-ink truncate" title="<%= medium.nombre %>"><%= medium.nombre %></div>
+            <div class="text-[11.5px] text-mute mt-0.5">
+              <%= medium.dimensiones %> · <%= pluralize(medium.usos, "uso") %>
+            </div>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-[11px] uppercase font-semibold text-slate-400"><%= medium.formato %></span>
+              <button type="button" data-action="confirm#open" aria-label="Eliminar" title="Eliminar"
+                      data-confirm-url="<%= admin_medium_path(medium) %>"
+                      data-confirm-text="<%= medium.usos.positive? ? "Esta imagen se usa en #{medium.usos} lugar(es) del sitio. ¿Eliminarla igual?" : '¿Eliminar esta imagen de la biblioteca?' %>"
+                      class="grid place-items-center w-7 h-7 rounded-lg text-mute hover:bg-red-50 hover:text-red-600 transition-colors">
+                <%= render Admin::IconComponent.new(name: :trash, size: 15) %>
+              </button>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render "admin/shared/confirm_dialog", title: "Eliminar imagen" %>
+</div>

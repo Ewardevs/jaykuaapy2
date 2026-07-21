@@ -1,0 +1,12 @@
+<section class="py-20 sm:py-24 bg-forest relative overflow-hidden" aria-label="Nuestros números">
+  <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl opacity-30" style="background:var(--brand-leaf)"></div>
+  <div class="absolute -bottom-32 -left-20 w-96 h-96 rounded-full blur-3xl opacity-20" style="background:var(--brand-yellow)"></div>
+
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 relative">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-y-12 gap-x-6">
+      <% Sections::StatsComponent::STATS.each do |stat| %>
+        <%= render Cards::StatCounterComponent.new(**stat) %>
+      <% end %>
+    </div>
+  </div>
+</section>

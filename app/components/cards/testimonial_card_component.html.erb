@@ -1,0 +1,15 @@
+<figure class="reveal bg-white rad p-7 shadow-soft border border-emerald-100/70 flex flex-col" data-delay="<%= delay %>">
+  <div class="flex gap-0.5 text-gold mb-4" role="img" aria-label="<%= rating %> de 5 estrellas">
+    <% rating.times do %><%= render Ui::IconComponent.new(name: :star, size: 18) %><% end %>
+  </div>
+
+  <blockquote class="text-slate-700 text-[16px] leading-relaxed flex-1 [text-wrap:pretty]">&ldquo;<%= quote %>&rdquo;</blockquote>
+
+  <figcaption class="mt-6 flex items-center gap-3">
+    <img src="<%= avatar %>" alt="<%= author %>" class="w-11 h-11 rounded-full object-cover" />
+    <div>
+      <div class="font-semibold text-ink text-[15px]"><%= author %></div>
+      <div class="text-mute text-[13px]"><%= trip %></div>
+    </div>
+  </figcaption>
+</figure>

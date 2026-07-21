@@ -1,0 +1,26 @@
+<% if centered? %>
+  <div class="text-center max-w-2xl mx-auto mb-16">
+    <span class="eyebrow reveal inline-flex items-center justify-center gap-3">
+      <span class="brush"><i></i><i></i></span>
+      <%= eyebrow %>
+      <span class="brush"><i></i><i></i></span>
+    </span>
+    <h2 class="reveal mt-3 h-title text-4xl sm:text-5xl [text-wrap:balance]"><%= title_html %></h2>
+    <% if lead.present? %>
+      <p class="reveal mt-4 text-mute text-lg [text-wrap:pretty]"><%= lead %></p>
+    <% end %>
+  </div>
+<% else %>
+  <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14">
+    <div class="max-w-xl">
+      <span class="eyebrow reveal inline-flex items-center gap-3">
+        <%= eyebrow %>
+        <span class="brush reveal"><i></i><i></i></span>
+      </span>
+      <h2 class="reveal mt-3 h-title text-4xl sm:text-5xl [text-wrap:balance]"><%= title_html %></h2>
+    </div>
+    <% if lead.present? %>
+      <p class="reveal text-mute text-lg max-w-sm [text-wrap:pretty]"><%= lead %></p>
+    <% end %>
+  </div>
+<% end %>

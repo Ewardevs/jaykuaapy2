@@ -1,0 +1,57 @@
+<footer class="bg-ink text-white pt-16 pb-8">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+      <div class="lg:col-span-1">
+        <span class="logo-chip inline-grid place-items-center rad-sm p-2 mb-4">
+          <%= image_tag "logo.svg", alt: "Jaikuaapy Viajes", class: "h-9 w-auto block" %>
+        </span>
+        <p class="text-white/70 text-[15px] leading-relaxed max-w-xs [text-wrap:pretty]">
+          Agencia de viajes habilitada por SENATUR. Diseñamos experiencias nacionales e internacionales
+          con atención personalizada y seguro de viaje.
+        </p>
+        <div class="flex items-center gap-3 mt-5">
+          <% socials.each do |social| %>
+            <a href="<%= social[:href] %>" target="_blank" rel="noopener" aria-label="<%= social[:label] %>"
+               class="grid place-items-center w-10 h-10 rounded-full bg-white/10 hover:bg-leaf transition">
+              <%= render Ui::IconComponent.new(name: social[:icon], size: 18) %>
+            </a>
+          <% end %>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="font-display font-bold text-[15px] mb-4">Destinos</h4>
+        <ul class="space-y-2.5 text-white/70 text-[15px]">
+          <% destinos.each do |category| %>
+            <li><a href="#destinos" class="hover:text-leaf transition"><%= category.nombre %></a></li>
+          <% end %>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-display font-bold text-[15px] mb-4">Enlaces rápidos</h4>
+        <ul class="space-y-2.5 text-white/70 text-[15px]">
+          <% Layout::FooterComponent::QUICK_LINKS.each do |link| %>
+            <li><a href="<%= link[:href] %>" class="hover:text-leaf transition"><%= link[:label] %></a></li>
+          <% end %>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-display font-bold text-[15px] mb-4">Contacto</h4>
+        <ul class="space-y-2.5 text-white/70 text-[15px]">
+          <% contact_lines.each do |line| %>
+            <li><%= line %></li>
+          <% end %>
+          <% if settings.direccion.present? %><li><%= settings.direccion %></li><% end %>
+          <% if settings.horarios.present? %><li class="text-white/50"><%= settings.horarios %></li><% end %>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-white/55 text-[13px]">
+      <p>© <%= Date.current.year %> Jaikuaapy Viajes. Todos los derechos reservados.</p>
+      <p><%= settings.legales.presence || "Agencia habilitada por SENATUR · Viajá seguro, viajá con nosotros." %></p>
+    </div>
+  </div>
+</footer>

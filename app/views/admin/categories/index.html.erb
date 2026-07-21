@@ -1,0 +1,73 @@
+<% content_for :title, "Destinos y categorías" %>
+
+<div class="p-6 lg:p-8 max-w-4xl" data-controller="confirm">
+  <div class="flex items-center justify-between gap-4 mb-6">
+    <div>
+      <h2 class="font-display font-extrabold text-2xl text-ink">Destinos y categorías</h2>
+      <p class="text-mute text-[14px] mt-1">Se asignan a cada viaje y alimentan la sección Destinos de la home.</p>
+    </div>
+    <%= render Admin::Ui::ButtonComponent.new(label: "Nueva categoría", href: new_admin_category_path, icon: :plus) %>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+    <% if @categories.empty? %>
+      <%= render Admin::Ui::EmptyStateComponent.new(
+            title: "Sin categorías", icon: :lines,
+            text: "Creá tu primera categoría para poder clasificar los viajes.") do |c| %>
+        <% c.with_action { render Admin::Ui::ButtonComponent.new(label: "Nueva categoría", href: new_admin_category_path) } %>
+      <% end %>
+    <% else %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-[14px]">
+          <thead>
+            <tr class="text-left text-mute text-[12.5px] uppercase tracking-wide border-b border-slate-100">
+              <th class="px-5 py-3 font-semibold">Orden</th>
+              <th class="px-5 py-3 font-semibold">Imagen</th>
+              <th class="px-5 py-3 font-semibold">Nombre</th>
+              <th class="px-5 py-3 font-semibold">Slug</th>
+              <th class="px-5 py-3 font-semibold">Viajes</th>
+              <th class="px-5 py-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @categories.each do |category| %>
+              <tr class="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
+                <td class="px-5 py-3 text-mute">
+                  <span class="inline-flex items-center gap-1.5">
+                    <%= render Admin::IconComponent.new(name: :drag, size: 14, stroke_width: 1.8, class: "text-slate-300") %>
+                    <%= category.orden %>
+                  </span>
+                </td>
+                <td class="px-5 py-3">
+                  <% if category.imagen.present? %>
+                    <img src="<%= category.imagen %>" class="w-11 h-11 rounded-lg object-cover bg-slate-100" alt="" />
+                  <% else %>
+                    <span class="w-11 h-11 rounded-lg bg-slate-100 grid place-items-center text-slate-300 text-[10px]">s/img</span>
+                  <% end %>
+                </td>
+                <td class="px-5 py-3 font-semibold text-ink"><%= category.nombre %></td>
+                <td class="px-5 py-3 text-mute font-mono text-[13px]"><%= category.slug %></td>
+                <td class="px-5 py-3">
+                  <%= render Admin::Ui::BadgeComponent.new(label: "#{@counts.fetch(category.id, 0)} viajes", tone: :teal) %>
+                </td>
+                <td class="px-5 py-3">
+                  <div class="flex justify-end gap-1">
+                    <%= render Admin::Ui::IconButtonComponent.new(icon: :edit, label: "Editar", href: edit_admin_category_path(category)) %>
+                    <button type="button" data-action="confirm#open" aria-label="Eliminar" title="Eliminar"
+                            data-confirm-url="<%= admin_category_path(category) %>"
+                            data-confirm-text="¿Eliminar &quot;<%= category.nombre %>&quot;? Los viajes asignados quedarán sin categoría."
+                            class="grid place-items-center w-8 h-8 rounded-lg text-mute hover:bg-red-50 hover:text-red-600 transition-colors">
+                      <%= render Admin::IconComponent.new(name: :trash, size: 16) %>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </div>
+
+  <%= render "admin/shared/confirm_dialog", title: "Eliminar categoría" %>
+</div>

@@ -1,0 +1,51 @@
+es:
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " y "
+      last_word_connector: " y "
+  date:
+    formats:
+      long: "%d de %B de %Y"
+      short: "%d %b"
+    month_names: [~, enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre, diciembre]
+    abbr_month_names: [~, ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic]
+    day_names: [domingo, lunes, martes, miércoles, jueves, viernes, sábado]
+    abbr_day_names: [dom, lun, mar, mié, jue, vie, sáb]
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "no puede estar en blanco"
+      invalid: "no es válido"
+      taken: "ya está en uso"
+      too_short: "es demasiado corto (mínimo %{count} caracteres)"
+      too_long: "es demasiado largo (máximo %{count} caracteres)"
+      not_a_number: "no es un número"
+      greater_than: "debe ser mayor que %{count}"
+      inclusion: "no está incluido en la lista"
+      confirmation: "no coincide"
+  activerecord:
+    errors:
+      format: "%{attribute} %{message}"
+      messages:
+        blank: "no puede estar en blanco"
+        invalid: "no es válido"
+        taken: "ya está en uso"
+        too_short: "es demasiado corto (mínimo %{count} caracteres)"
+        too_long: "es demasiado largo (máximo %{count} caracteres)"
+        not_a_number: "no es un número"
+        inclusion: "no está incluido en la lista"
+  helpers:
+    submit:
+      create: "Guardar"
+      update: "Guardar cambios"
+    attributes:
+      inquiry:
+        nombre: "Nombre"
+        email: "Email"
+        mensaje: "Mensaje"
+      trip:
+        titulo: "Título"
+      category:
+        nombre: "Nombre"
+        slug: "Slug"

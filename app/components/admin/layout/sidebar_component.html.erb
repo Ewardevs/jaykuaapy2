@@ -1,0 +1,27 @@
+<aside data-sidebar-target="aside"
+       class="shrink-0 bg-white border-r border-slate-200 flex flex-col transition-all duration-200 w-[248px]">
+  <div class="h-16 flex items-center gap-2.5 px-4 border-b border-slate-100">
+    <span class="grid place-items-center w-9 h-9 rounded-xl bg-[var(--brand-forest)] text-white shrink-0">
+      <%= render Admin::IconComponent.new(name: :logo, size: 18) %>
+    </span>
+    <span data-sidebar-target="label" class="font-display font-extrabold text-[15px] leading-tight text-ink truncate">
+      Jaikuaapy<br /><span class="font-medium text-[11px] text-mute">Panel admin</span>
+    </span>
+  </div>
+
+  <nav class="flex-1 py-3 px-2.5 space-y-1 overflow-y-auto">
+    <% items.each do |item| %>
+      <%= link_to item[:path], title: item[:label], class: item_classes(item[:id]) do %>
+        <%= render Admin::IconComponent.new(name: item[:icon], size: 19, class: "shrink-0") %>
+        <span data-sidebar-target="label" class="truncate text-left"><%= item[:label] %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <button type="button" data-action="sidebar#toggle"
+          class="m-2.5 grid place-items-center h-9 rounded-xl text-mute hover:bg-slate-50 hover:text-ink transition-colors">
+    <span data-sidebar-target="chevron">
+      <%= render Admin::IconComponent.new(name: :chevron_left, size: 18, stroke_width: 1.8) %>
+    </span>
+  </button>
+</aside>

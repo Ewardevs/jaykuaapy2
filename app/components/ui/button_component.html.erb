@@ -1,0 +1,13 @@
+<% if href.present? %>
+  <%= link_to href, **link_options do %>
+    <%= render Ui::IconComponent.new(name: icon, size: icon_size) if icon_left? %>
+    <%= label %>
+    <%= render Ui::IconComponent.new(name: icon, size: icon_size) if icon_right? %>
+  <% end %>
+<% else %>
+  <%= tag.button(**@html_options, class: css_classes) do %>
+    <%= render Ui::IconComponent.new(name: icon, size: icon_size) if icon_left? %>
+    <%= label %>
+    <%= render Ui::IconComponent.new(name: icon, size: icon_size) if icon_right? %>
+  <% end %>
+<% end %>

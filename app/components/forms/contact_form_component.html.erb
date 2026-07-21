@@ -1,0 +1,52 @@
+<%= form_with model: inquiry, url: inquiries_path, novalidate: true,
+      data: { controller: "contact-form", action: "submit->contact-form#submit" },
+      class: "bg-white rad-lg p-6 sm:p-9 shadow-card border border-emerald-100/70" do |f| %>
+
+  <% if inquiry.errors.any? %>
+    <div class="mb-5 rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-[14px] text-red-700">
+      <%= inquiry.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="grid sm:grid-cols-2 gap-5">
+    <% Forms::ContactFormComponent::FIELDS.each do |field| %>
+      <div class="<%= "sm:col-span-2" if field[:span] %>">
+        <%= f.label field[:name], field[:label], class: "block text-[14px] font-semibold text-ink mb-1.5" %>
+        <%= f.public_send(field[:type], field[:name],
+              autocomplete: field[:autocomplete], placeholder: field[:placeholder],
+              data: { contact_form_target: "field",
+                      action: "input->contact-form#revalidate blur->contact-form#validateOnBlur" },
+              class: "#{Forms::ContactFormComponent::FIELD_CLASSES} placeholder:text-slate-400") %>
+        <p class="err-msg text-[13px] text-red-500" data-for="inquiry[<%= field[:name] %>]"><%= field[:error] %></p>
+      </div>
+    <% end %>
+
+    <div class="sm:col-span-2">
+      <%= f.label :destino, "Destino de interés", class: "block text-[14px] font-semibold text-ink mb-1.5" %>
+      <%= f.select :destino, opciones_destino, { include_blank: "Elegí un destino…" },
+            data: { contact_form_target: "field",
+                    action: "input->contact-form#revalidate blur->contact-form#validateOnBlur" },
+            class: "#{Forms::ContactFormComponent::FIELD_CLASSES} text-slate-700" %>
+      <p class="err-msg text-[13px] text-red-500" data-for="inquiry[destino]">Elegí un destino.</p>
+    </div>
+
+    <div class="sm:col-span-2">
+      <%= f.label :mensaje, "Mensaje", class: "block text-[14px] font-semibold text-ink mb-1.5" %>
+      <%= f.text_area :mensaje, rows: 4,
+            placeholder: "Contanos fechas, cantidad de personas y lo que tengas en mente…",
+            data: { contact_form_target: "field",
+                    action: "input->contact-form#revalidate blur->contact-form#validateOnBlur" },
+            class: "#{Forms::ContactFormComponent::FIELD_CLASSES} placeholder:text-slate-400 resize-none" %>
+      <p class="err-msg text-[13px] text-red-500" data-for="inquiry[mensaje]">Escribinos al menos unas palabras (mín. 10 caracteres).</p>
+    </div>
+  </div>
+
+  <div class="mt-6 flex flex-col sm:flex-row items-center gap-3">
+    <%= f.submit "Solicitar presupuesto",
+          data: { contact_form_target: "submit" },
+          class: "btn btn-primary w-full sm:w-auto px-7 py-3.5 rounded-full text-[15px] cursor-pointer" %>
+    <p class="text-[14px] font-semibold text-forest <%= "hidden" unless enviado? %>">
+      ¡Gracias! Te contactaremos a la brevedad.
+    </p>
+  </div>
+<% end %>

@@ -1,0 +1,107 @@
+<% content_for :title, "Viajes" %>
+<% fc = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[14px] text-ink placeholder:text-slate-400 focus:outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--accent)_14%,transparent)] transition" %>
+
+<div class="p-6 lg:p-8" data-controller="confirm">
+  <div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+    <div>
+      <h2 class="font-display font-extrabold text-2xl text-ink">Viajes</h2>
+      <p class="text-mute text-[14px] mt-1"><%= @total %> viajes en total · <%= @trips.size %> coinciden con los filtros</p>
+    </div>
+    <%= render Admin::Ui::ButtonComponent.new(label: "Nuevo viaje", href: new_admin_trip_path, icon: :plus) %>
+  </div>
+
+  <%= form_with url: admin_trips_path, method: :get, class: "flex flex-wrap gap-3 mb-5" do |f| %>
+    <div class="relative flex-1 min-w-[200px]">
+      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+        <%= render Admin::IconComponent.new(name: :search, size: 16, stroke_width: 1.8) %>
+      </span>
+      <%= f.search_field :q, value: params[:q], placeholder: "Buscar por nombre…", class: "#{fc} pl-9" %>
+    </div>
+    <%= f.select :category_id,
+          options_from_collection_for_select(@categories, :id, :nombre, params[:category_id]),
+          { include_blank: "Todas las categorías" }, class: "#{fc} w-auto", onchange: "this.form.requestSubmit()" %>
+    <%= f.select :estado, options_for_select([ %w[Publicado publicado], %w[Borrador borrador] ], params[:estado]),
+          { include_blank: "Todos los estados" }, class: "#{fc} w-auto", onchange: "this.form.requestSubmit()" %>
+    <%= f.select :orden, options_for_select([ [ "Más reciente", "reciente" ], [ "Precio", "precio" ], [ "Alfabético", "alfabetico" ] ], params[:orden]),
+          {}, class: "#{fc} w-auto", onchange: "this.form.requestSubmit()" %>
+  <% end %>
+
+  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+    <% if @trips.empty? %>
+      <%= render Admin::Ui::EmptyStateComponent.new(
+            title: "Sin resultados", text: "Ajustá los filtros o creá un nuevo viaje.") do |c| %>
+        <% c.with_action { render Admin::Ui::ButtonComponent.new(label: "Nuevo viaje", href: new_admin_trip_path) } %>
+      <% end %>
+    <% else %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-[14px]">
+          <thead>
+            <tr class="text-left text-mute text-[12.5px] uppercase tracking-wide border-b border-slate-100">
+              <th class="px-5 py-3 font-semibold">Viaje</th>
+              <th class="px-5 py-3 font-semibold">Categoría</th>
+              <th class="px-5 py-3 font-semibold">Precio</th>
+              <th class="px-5 py-3 font-semibold">Duración</th>
+              <th class="px-5 py-3 font-semibold">Estado</th>
+              <th class="px-5 py-3 font-semibold">Activo</th>
+              <th class="px-5 py-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @trips.each do |trip| %>
+              <tr class="border-b border-slate-50 last:border-0 hover:bg-slate-50/60 transition-colors">
+                <td class="px-5 py-3">
+                  <div class="flex items-center gap-3 min-w-[220px]">
+                    <img src="<%= trip.imagen_portada || 'https://images.unsplash.com/photo-1500835556837-99ac94a94552?w=200&q=60&auto=format&fit=crop' %>"
+                         class="w-11 h-11 rounded-xl object-cover shrink-0 bg-slate-100" alt="" />
+                    <div class="min-w-0">
+                      <div class="font-semibold text-ink truncate flex items-center gap-1.5">
+                        <%= trip.titulo %>
+                        <% if trip.destacado %>
+                          <span title="Destacado" class="text-[#f3c100]">
+                            <%= render Admin::IconComponent.new(name: :star, size: 14) %>
+                          </span>
+                        <% end %>
+                      </div>
+                      <div class="text-[12.5px] text-mute truncate"><%= trip.destino %></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-5 py-3 text-mute whitespace-nowrap"><%= trip.category&.nombre || "—" %></td>
+                <td class="px-5 py-3 font-semibold text-ink whitespace-nowrap">
+                  <%= "Desde " if trip.desde %><%= trip.precio_formateado %>
+                </td>
+                <td class="px-5 py-3 text-mute whitespace-nowrap"><%= trip.dias %>d / <%= trip.noches %>n</td>
+                <td class="px-5 py-3">
+                  <%= button_to toggle_estado_admin_trip_path(trip), method: :patch, class: "inline-flex" do %>
+                    <%= render Admin::Ui::BadgeComponent.new(
+                          label: trip.publicado? ? "Publicado" : "Borrador",
+                          tone: trip.publicado? ? :green : :gold) %>
+                  <% end %>
+                </td>
+                <td class="px-5 py-3">
+                  <%= render Admin::Ui::ToggleComponent.new(checked: trip.activo, label: "Activo",
+                        href: toggle_activo_admin_trip_path(trip)) %>
+                </td>
+                <td class="px-5 py-3">
+                  <div class="flex justify-end gap-1">
+                    <%= render Admin::Ui::IconButtonComponent.new(icon: :edit, label: "Editar", href: edit_admin_trip_path(trip)) %>
+                    <%= render Admin::Ui::IconButtonComponent.new(icon: :copy, label: "Duplicar",
+                          href: duplicate_admin_trip_path(trip), method: :post) %>
+                    <button type="button" data-action="confirm#open" aria-label="Eliminar" title="Eliminar"
+                            data-confirm-url="<%= admin_trip_path(trip) %>"
+                            data-confirm-text="¿Eliminar &quot;<%= trip.titulo %>&quot;? Esta acción no se puede deshacer."
+                            class="grid place-items-center w-8 h-8 rounded-lg text-mute hover:bg-red-50 hover:text-red-600 transition-colors">
+                      <%= render Admin::IconComponent.new(name: :trash, size: 16) %>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </div>
+
+  <%= render "admin/shared/confirm_dialog", title: "Eliminar viaje" %>
+</div>

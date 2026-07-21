@@ -1,0 +1,16 @@
+<section id="paquetes" class="py-24 sm:py-32 bg-white">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <%= render Ui::SectionHeadingComponent.new(
+          eyebrow: "Paquetes turísticos", title: titulo, lead: lead) %>
+
+    <% if trips.any? %>
+      <div class="grid gap-7 md:grid-cols-3">
+        <% trips.each_with_index do |trip, i| %>
+          <%= render Cards::PackageCardComponent.new(trip: trip, featured: i == 1, delay: i + 1) %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-mute text-center py-10">Todavía no hay paquetes publicados.</p>
+    <% end %>
+  </div>
+</section>

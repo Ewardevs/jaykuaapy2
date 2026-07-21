@@ -1,0 +1,7 @@
+<div class="reveal lift bg-white rad p-7 shadow-soft border border-emerald-100/70" data-delay="<%= delay %>">
+  <span class="grid place-items-center w-14 h-14 rad-sm tint-strong text-forest mb-5">
+    <%= render Ui::IconComponent.new(name: icon, size: 26) %>
+  </span>
+  <h3 class="font-display font-bold text-xl"><%= title %></h3>
+  <p class="mt-2 text-mute leading-relaxed [text-wrap:pretty]"><%= description %></p>
+</div>

@@ -1,0 +1,15 @@
+<section class="py-24 sm:py-32 tint" aria-label="Testimonios">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <%= render Ui::SectionHeadingComponent.new(
+          eyebrow: "Testimonios",
+          title: "Historias de quienes ya",
+          highlight: "viajaron",
+          align: :center) %>
+
+    <div class="grid gap-6 md:grid-cols-3">
+      <% Sections::TestimonialsComponent::TESTIMONIALS.each do |testimonial| %>
+        <%= render Cards::TestimonialCardComponent.new(**testimonial) %>
+      <% end %>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,50 @@
+<article class="<%= card_classes %>" data-delay="<%= delay %>">
+  <% if featured? %>
+    <%= render Ui::BadgeComponent.new(label: "Más vendido", variant: :leaf, classes: "absolute top-4 right-4 z-10") %>
+  <% end %>
+
+  <div class="relative h-56 overflow-hidden bg-slate-100">
+    <% if trip.imagen_portada.present? %>
+      <img src="<%= trip.imagen_portada %>" alt="<%= trip.titulo %>"
+           class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+    <% end %>
+    <% if trip.category %>
+      <%= render Ui::BadgeComponent.new(label: trip.category.nombre, variant: :solid_light, classes: "absolute top-4 left-4") %>
+    <% end %>
+    <% if proxima_salida && !featured? %>
+      <%= render Ui::BadgeComponent.new(label: proxima_salida, variant: :forest, classes: "absolute top-4 right-4") %>
+    <% end %>
+  </div>
+
+  <div class="p-6 flex flex-col flex-1">
+    <div class="flex items-center gap-2 text-mute text-[13px] font-medium">
+      <%= render Ui::IconComponent.new(name: :clock, size: 15) %>
+      <%= trip.duracion %><%= " · #{trip.destino}" if trip.destino.present? %>
+    </div>
+    <h3 class="mt-2 font-display font-bold text-2xl"><%= trip.titulo %></h3>
+
+    <% if trip.desc_corta.present? %>
+      <p class="mt-2 text-mute text-[15px] leading-relaxed [text-wrap:pretty]"><%= trip.desc_corta %></p>
+    <% end %>
+
+    <ul class="mt-4 space-y-2.5 text-[15px] text-slate-600 flex-1">
+      <% trip.incluye.first(3).each do |item| %>
+        <li class="flex gap-2.5">
+          <%= render Ui::IconComponent.new(name: :check, size: 18, stroke_width: 2, class: "text-leaf shrink-0 mt-0.5") %>
+          <%= item %>
+        </li>
+      <% end %>
+    </ul>
+
+    <div class="mt-6 pt-5 border-t border-emerald-100 flex items-end justify-between">
+      <div>
+        <span class="block text-[12px] text-mute">Inversión · por persona</span>
+        <span class="font-display font-extrabold text-2xl text-ink"><%= precio %></span>
+        <% if trip.cupos.to_i.positive? %>
+          <span class="block text-[12px] text-mute"><%= trip.cupos %> cupos</span>
+        <% end %>
+      </div>
+      <%= render Ui::ButtonComponent.new(label: "Reservar", href: href, variant: :wa, size: :sm, external: true) %>
+    </div>
+  </div>
+</article>

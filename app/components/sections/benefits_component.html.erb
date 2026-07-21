@@ -1,0 +1,24 @@
+<section id="nosotros" class="py-24 sm:py-32 tint">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <%= render Ui::SectionHeadingComponent.new(
+          eyebrow: "Por qué Jaikuaapy", title: titulo, lead: lead, align: :center) %>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <% Sections::BenefitsComponent::BENEFITS.each do |benefit| %>
+        <%= render Cards::BenefitCardComponent.new(**benefit) %>
+      <% end %>
+    </div>
+
+    <% if about.titulo.present? %>
+      <div class="reveal mt-16 grid lg:grid-cols-2 gap-10 items-center bg-white rad-lg p-7 sm:p-10 shadow-soft border border-emerald-100/70">
+        <% if about.imagen.present? %>
+          <img src="<%= about.imagen %>" alt="<%= about.titulo %>" class="rad w-full h-64 object-cover" />
+        <% end %>
+        <div class="<%= "lg:col-span-2" if about.imagen.blank? %>">
+          <h3 class="h-title text-3xl sm:text-4xl [text-wrap:balance]"><%= about.titulo %></h3>
+          <p class="mt-4 text-mute text-lg leading-relaxed [text-wrap:pretty]"><%= about.texto %></p>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,16 @@
+<%= render Layout::NavbarComponent.new %>
+
+<main id="inicio">
+  <%= render Sections::HeroComponent.new(block: @hero) %>
+  <%= render Sections::TrustStripComponent.new %>
+  <%= render Sections::DestinationsComponent.new(categories: @categories) %>
+  <%= render Sections::BenefitsComponent.new(block: @benefits, about: @about) %>
+  <%= render Sections::PackagesComponent.new(block: @featured, trips: @trips) %>
+  <%= render Sections::StatsComponent.new %>
+  <%= render Sections::TestimonialsComponent.new %>
+  <%= render Sections::CtaComponent.new %>
+  <%= render Sections::ContactComponent.new(inquiry: @inquiry, trips: @trips) %>
+</main>
+
+<%= render Layout::FooterComponent.new %>
+<%= render Layout::BackToTopComponent.new %>

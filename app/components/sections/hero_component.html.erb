@@ -1,0 +1,54 @@
+<section class="relative min-h-[100svh] flex items-center overflow-hidden" data-controller="hero">
+  <img src="<%= imagen %>" alt="" class="absolute inset-0 w-full h-full object-cover" fetchpriority="high" />
+  <div class="hero-overlay absolute inset-0"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full pt-28 pb-20">
+    <div class="max-w-3xl">
+      <span class="hero-anim d1 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 border border-white/25 backdrop-blur text-white/90 text-[13px] font-medium mb-6">
+        <span class="w-1.5 h-1.5 rounded-full bg-leaf"></span>
+        Agencia habilitada por SENATUR
+      </span>
+
+      <h1 class="hero-anim d2 hero-title text-[2.7rem] leading-[1.04] sm:text-6xl lg:text-7xl [text-wrap:balance]">
+        <%= titulo %>
+      </h1>
+
+      <% if subtitulo %>
+        <p class="hero-anim d3 mt-6 text-white/88 text-lg sm:text-xl leading-relaxed max-w-xl [text-wrap:pretty]">
+          <%= subtitulo %>
+        </p>
+      <% end %>
+
+      <div class="hero-anim d4 mt-9 flex flex-col sm:flex-row gap-3.5 sm:items-center">
+        <%= render Ui::ButtonComponent.new(label: boton, href: "#destinos", variant: :primary,
+                                           size: :lg, icon: :arrow_right, icon_position: :right) %>
+        <%= render Ui::ButtonComponent.new(label: "Solicitar presupuesto", href: quote_url, variant: :ghost,
+                                           size: :lg, icon: :whatsapp, external: true) %>
+      </div>
+
+      <div class="hero-anim d4 mt-12 flex items-center gap-6 text-white/85">
+        <div class="flex -space-x-3">
+          <% Sections::HeroComponent::AVATARS.each do |avatar| %>
+            <img src="<%= avatar %>" alt="" class="w-9 h-9 rounded-full object-cover border-2 border-white/70" />
+          <% end %>
+          <span class="grid place-items-center w-9 h-9 rounded-full bg-leaf text-white text-[12px] font-bold border-2 border-white/70">8k+</span>
+        </div>
+        <div class="text-[14px] leading-tight">
+          <div class="flex items-center gap-1 text-white font-medium">
+            <%= render Ui::IconComponent.new(name: :star, size: 15, class: "text-gold") %>
+            4.9 / 5 · 8.000+ viajeros felices
+          </div>
+          <span class="text-white/70">Calificación promedio verificada</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="#destinos" aria-label="Bajar"
+     class="hidden sm:flex absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-2 text-white/70 hover:text-white transition">
+    <span class="text-[11px] tracking-[0.2em] uppercase">Descubrí</span>
+    <span class="float-y grid place-items-center w-8 h-12 rounded-full border border-white/40">
+      <%= render Ui::IconComponent.new(name: :arrow_down, size: 16, stroke_width: 2) %>
+    </span>
+  </a>
+</section>

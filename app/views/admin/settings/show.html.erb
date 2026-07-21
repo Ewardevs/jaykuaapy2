@@ -1,0 +1,117 @@
+<% content_for :title, "Contacto y configuración" %>
+<% fc = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[14px] text-ink placeholder:text-slate-400 focus:outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--accent)_14%,transparent)] transition" %>
+<% nuevas = @inquiries.count(&:nuevo?) %>
+<% tabs = [ { id: "datos", label: "Datos de contacto" },
+            { id: "general", label: "Configuración general" },
+            { id: "inquiries", label: "Consultas (#{nuevas})" } ] %>
+
+<div class="p-6 lg:p-8 max-w-4xl" data-controller="confirm">
+  <div class="mb-6">
+    <h2 class="font-display font-extrabold text-2xl text-ink">Contacto y configuración</h2>
+    <p class="text-mute text-[14px] mt-1">Datos que se muestran en el sitio público y ajustes generales.</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+    <div class="px-5">
+      <%= render Admin::Ui::TabsComponent.new(tabs: tabs, active: @tab, param: :tab) %>
+    </div>
+
+    <% if @tab == "datos" %>
+      <%= form_with model: @setting, url: admin_settings_path, method: :patch, class: "p-5 grid sm:grid-cols-2 gap-5" do |f| %>
+        <%= hidden_field_tag :tab, "datos" %>
+        <% [ [ :telefono, "Teléfono" ], [ :whatsapp, "WhatsApp" ], [ :email, "Email" ],
+             [ :direccion, "Dirección" ], [ :horarios, "Horarios de atención" ] ].each do |campo, label| %>
+          <%= render Admin::Ui::FieldComponent.new(label: label) do |c| %>
+            <% c.with_input { f.text_field campo, class: fc } %>
+          <% end %>
+        <% end %>
+        <div></div>
+        <% [ [ :instagram, "Instagram" ], [ :facebook, "Facebook" ] ].each do |campo, label| %>
+          <%= render Admin::Ui::FieldComponent.new(label: label) do |c| %>
+            <% c.with_input { f.text_field campo, class: fc } %>
+          <% end %>
+        <% end %>
+        <div class="sm:col-span-2 flex justify-end pt-2">
+          <%= render Admin::Ui::ButtonComponent.new(label: "Guardar cambios", type: "submit") %>
+        </div>
+      <% end %>
+
+    <% elsif @tab == "general" %>
+      <%= form_with model: @setting, url: admin_settings_path, method: :patch, class: "p-5 space-y-5" do |f| %>
+        <%= hidden_field_tag :tab, "general" %>
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <span class="block text-[13px] font-semibold text-ink mb-1.5">Logo del sitio</span>
+            <div class="w-40 h-20 rounded-xl border border-slate-200 bg-slate-50 grid place-items-center p-3">
+              <%= image_tag "logo.svg", alt: "Jaikuaapy Viajes", class: "max-h-full w-auto" %>
+            </div>
+            <span class="block text-[12px] text-mute mt-1">Se edita en <code>app/assets/images/logo.svg</code>.</span>
+          </div>
+          <div class="space-y-3">
+            <span class="block text-[13px] font-semibold text-ink">Colores de marca</span>
+            <div class="flex gap-3">
+              <% [ [ "Forest", "#176b2c" ], [ "Leaf", "#5cae35" ], [ "Gold", "#f3c100" ] ].each do |name, color| %>
+                <div class="text-center">
+                  <div class="w-11 h-11 rounded-xl border border-slate-200" style="background: <%= color %>"></div>
+                  <div class="text-[11px] text-mute mt-1"><%= name %></div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+        <%= render Admin::Ui::FieldComponent.new(label: "Textos legales / disclaimers") do |c| %>
+          <% c.with_input { f.text_area :legales, rows: 4, class: "#{fc} resize-none" } %>
+        <% end %>
+        <div class="flex justify-end pt-2">
+          <%= render Admin::Ui::ButtonComponent.new(label: "Guardar cambios", type: "submit") %>
+        </div>
+      <% end %>
+
+    <% else %>
+      <% if @inquiries.empty? %>
+        <%= render Admin::Ui::EmptyStateComponent.new(
+              title: "Sin consultas", icon: :chat,
+              text: "Todavía no llegaron mensajes desde el formulario del sitio.") %>
+      <% else %>
+        <ul>
+          <% @inquiries.each do |inquiry| %>
+            <li class="flex items-start gap-4 px-5 py-4 border-b border-slate-50 last:border-0">
+              <span class="grid place-items-center w-9 h-9 rounded-full shrink-0 font-display font-bold text-[13px]
+                           <%= inquiry.nuevo? ? 'bg-[color-mix(in_srgb,var(--brand-leaf)_20%,white)] text-[var(--brand-forest)]' : 'bg-slate-100 text-slate-500' %>">
+                <%= inquiry.nombre.first&.upcase %>
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-semibold text-[14px] text-ink"><%= inquiry.nombre %></span>
+                  <span class="text-[12.5px] text-mute"><%= inquiry.email %></span>
+                  <%= render Admin::Ui::BadgeComponent.new(
+                        label: inquiry.nuevo? ? "Nuevo" : "Atendido",
+                        tone: inquiry.nuevo? ? :red : :green) %>
+                </div>
+                <div class="text-[12.5px] text-mute mt-0.5">
+                  Interés: <%= inquiry.destino.presence || "—" %> · <%= l(inquiry.created_at.to_date, format: :long) %>
+                  <%= " · #{inquiry.telefono}" if inquiry.telefono.present? %>
+                </div>
+                <p class="text-[13.5px] text-ink mt-1.5 leading-relaxed"><%= inquiry.mensaje %></p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <% if inquiry.nuevo? %>
+                  <%= render Admin::Ui::ButtonComponent.new(label: "Marcar atendido", variant: :secondary, size: :sm,
+                        href: admin_inquiry_path(inquiry), method: :patch) %>
+                <% end %>
+                <button type="button" data-action="confirm#open" aria-label="Eliminar" title="Eliminar"
+                        data-confirm-url="<%= admin_inquiry_path(inquiry) %>"
+                        data-confirm-text="¿Eliminar la consulta de <%= inquiry.nombre %>?"
+                        class="grid place-items-center w-8 h-8 rounded-lg text-mute hover:bg-red-50 hover:text-red-600 transition-colors">
+                  <%= render Admin::IconComponent.new(name: :trash, size: 16) %>
+                </button>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= render "admin/shared/confirm_dialog", title: "Eliminar consulta" %>
+</div>

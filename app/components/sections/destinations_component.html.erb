@@ -1,0 +1,25 @@
+<section id="destinos" class="py-24 sm:py-32 bg-white">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <%= render Ui::SectionHeadingComponent.new(
+          eyebrow: "Destinos destacados",
+          title: "Lugares que te van a",
+          highlight: "enamorar",
+          lead: "Una selección de experiencias nacionales e internacionales. Vos elegís, nosotros nos ocupamos del resto.") %>
+
+    <% if visibles.any? %>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <% visibles.each_with_index do |category, i| %>
+          <%= render Cards::DestinationCardComponent.new(
+                name: category.nombre,
+                country: category.pais.presence || category.nombre,
+                description: category.descripcion,
+                image: category.imagen,
+                image_alt: category.nombre,
+                delay: (i % 3) + 1) %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-mute text-center py-10">Todavía no hay destinos cargados.</p>
+    <% end %>
+  </div>
+</section>

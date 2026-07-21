@@ -1,0 +1,5 @@
+<%= button_to href, method: method, class: "inline-flex", form: { data: { turbo: true } } do %>
+  <span role="switch" aria-checked="<%= checked? %>" aria-label="<%= label %>" class="<%= track_classes %>">
+    <span class="<%= knob_classes %>"></span>
+  </span>
+<% end %>
